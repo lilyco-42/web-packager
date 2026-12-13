@@ -113,6 +113,20 @@ target_include_directories(web_packager PRIVATE
 
 target_link_libraries(web_packager PRIVATE ${WEB_PACKAGER_LIBS})
 
+if(WIN32)
+  # SFX 单文件分发（issue #1）：GCC 运行时必须静态链进 exe。
+  # 否则 WebPackager_SFX.exe 解压出的 web_packager.exe 会因缺
+  # libgcc_s_seh-1.dll / libstdc++-6.dll / libwinpthread-1.dll 无法启动，
+  # 双击即弹「由于找不到 libgcc_s_seh-1.dll，无法继续执行代码」。
+  # MinGW-w64 驱动支持这三个 -static-lib* 开关；系统 DLL（opengl32/d3d11/...）
+  # 仍保持动态链接，不受影响。sfx_stub/sfx_packager 在 build.yml 里已经用 -static。
+  target_link_options(web_packager PRIVATE
+    -static-libgcc
+    -static-libstdc++
+    -static-libwinpthread
+  )
+endif()
+
 set_target_properties(web_packager PROPERTIES
   CXX_STANDARD 17
   CXX_STANDARD_REQUIRED ON
