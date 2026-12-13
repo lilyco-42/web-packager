@@ -118,12 +118,12 @@ if(WIN32)
   # 否则 WebPackager_SFX.exe 解压出的 web_packager.exe 会因缺
   # libgcc_s_seh-1.dll / libstdc++-6.dll / libwinpthread-1.dll 无法启动，
   # 双击即弹「由于找不到 libgcc_s_seh-1.dll，无法继续执行代码」。
-  # MinGW-w64 驱动支持这三个 -static-lib* 开关；系统 DLL（opengl32/d3d11/...）
-  # 仍保持动态链接，不受影响。sfx_stub/sfx_packager 在 build.yml 里已经用 -static。
+  # UCRT64 的 g++ 支持 -static-libgcc / -static-libstdc++，但**不认识**
+  # -static-libwinpthread（旧 MinGW-w64 才有），加上会让构建直接失败。
+  # winpthread 若仍被动态依赖，用 -Wl,-Bstatic -lwinpthread -Wl,-Bdynamic 处理。
   target_link_options(web_packager PRIVATE
     -static-libgcc
     -static-libstdc++
-    -static-libwinpthread
   )
 endif()
 
