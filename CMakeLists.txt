@@ -125,6 +125,12 @@ if(WIN32)
     -static-libgcc
     -static-libstdc++
   )
+  # libwinpthread 由 glfw/webview 的线程代码引入，UCRT64 没有
+  # -static-libwinpthread 开关；用 -Bstatic 只把这一个库切成静态，
+  # 紧接 -Bdynamic 恢复，避免把 KERNEL32/d3d11 等系统库也静态化。
+  target_link_libraries(web_packager PRIVATE
+    -Wl,-Bstatic -lwinpthread -Wl,-Bdynamic
+  )
 endif()
 
 set_target_properties(web_packager PROPERTIES
